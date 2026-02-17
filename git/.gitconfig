@@ -1,21 +1,21 @@
 [core]
-    pager = delta
-	editor = nvim
+	pager = delta
+	editor = vim
 	attributesfile = /home/sebastian/.gitattributes
+	commentchar = ";"
 
 [interactive]
-    diffFilter = delta --color-only
+	diffFilter = delta --color-only
 [merge]
-    conflictstyle = diff3
-	guitool = nvimdiff
+	conflictstyle = diff3
+	guitool = vimdiff
 	tool = nvimdiff
 
 [diff]
-    colorMoved = default
+	colorMoved = default
 [user]
 	name = Sebastian Bach Andersen
 	email = ostehandler@hotmail.dk
-	; signingkey =
 	developer-initials = sa
 [gpg]
 	format = ssh
@@ -35,3 +35,12 @@
 	default = current
 	rebase = false
 	ff = only
+[rebase]
+	autosquash = true
+[absorb]
+	oneFixupPerCommit = true
+	maxStack=50
+	forceAuthor = true
+ 
+[rerere]
+	enabled = true
