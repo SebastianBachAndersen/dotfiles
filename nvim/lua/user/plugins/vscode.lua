@@ -27,7 +27,10 @@ return {
             group_overrides = {
                 -- this supports the same val table as vim.api.nvim_set_hl
                 -- use colors from this colorscheme by requiring vscode.colors!
-                Cursor = { fg=c.vscDarkBlue, bg=c.vscLightGreen, bold=true },
+                Cursor = { fg='#223E55', bg=c.d_green_70, bold=true },
+                -- vscode.nvim made local variables plain text (#D4D4D4) in
+                -- Sept 2026. Keep them light blue like parameters and properties.
+                ['@variable'] = { fg=c.d_blue_110 },
             }
         })
         require('vscode').load('dark')
