@@ -11,6 +11,7 @@ return {
       component_separators = '',
       globalstatus = true,
       theme = 'vscode',
+    },
     sections = {
       lualine_a = {
         'mode',
@@ -22,7 +23,7 @@ return {
           symbols = { added = ' ', modified = ' ', removed = ' ' },
         },
         function ()
-          return '󰅭 ' .. vim.pesc(tostring(#vim.tbl_keys(vim.lsp.buf_get_clients())) or '')
+          return '󰅭 ' .. #vim.lsp.get_clients({ bufnr = 0 })
         end,
         { 'diagnostics', sources = { 'nvim_diagnostic' } },
       },
@@ -50,4 +51,4 @@ return {
       },
     },
   },
-}}
+}

@@ -5,140 +5,80 @@ return {
     'mason-org/mason.nvim',
     'mason-org/mason-lspconfig.nvim',
     'b0o/schemastore.nvim',
-    { 'nvimtools/none-ls.nvim', dependencies = 'nvim-lua/plenary.nvim' },
-    'rust-analyzer/rust-analyzer',
-    -- 'pappasam/nginx-language-server',
+    'hrsh7th/cmp-nvim-lsp',
   },
   config = function()
-    -- Setup Mason to automatically install LSP servers
+    -- Mason installs the servers below into its own bin directory.
     require('mason').setup({
       ui = {
         height = 0.8,
       },
     })
-    require('mason-lspconfig').setup({ automatic_installation = true })
-
-    local capabilities = require('cmp_nvim_lsp').default_capabilities(vim.lsp.protocol.make_client_capabilities())
-
-    require('lspconfig').rust_analyzer.setup({
-      on_attach = on_attach,
-      capabilities = capabilities,
-      filtetypes = {'rust'},
+    require('mason-lspconfig').setup({
+      ensure_installed = { 'phpantom_lsp', 'ts_ls', 'tailwindcss', 'jsonls' },
+      -- Servers are enabled explicitly below, so a server installed through
+      -- Mason for something else is not started by accident.
+      automatic_enable = false,
     })
 
-    -- needs python to be installed 
-    -- require('lspconfig').nginx_language_server.setup({})
+    -- Defaults for every server. nvim-lspconfig supplies each server's cmd,
+    -- filetypes and root markers; these calls only add to them.
+    vim.lsp.config('*', {
+      capabilities = require('cmp_nvim_lsp').default_capabilities(),
+    })
 
-    require('lspconfig').phpactor.setup({
-      capabilities = capabilities,
-      on_attach = function(client, bufnr)
-      --   client.server_capabilities.completionProvider = false
-      --   client.server_capabilities.hoverProvider = false
-      --   client.server_capabilities.implementationProvider = false
-      --   client.server_capabilities.referencesProvider = false
-      --   client.server_capabilities.renameProvider = false
-      --   client.server_capabilities.selectionRangeProvider = false
-      --   client.server_capabilities.signatureHelpProvider = false
-      --   client.server_capabilities.typeDefinitionProvider = false
-      --   client.server_capabilities.workspaceSymbolProvider = false
-      --   client.server_capabilities.definitionProvider = false
-      --   client.server_capabilities.documentHighlightProvider = false
-      --   client.server_capabilities.documentSymbolProvider = false
-        client.server_capabilities.documentFormattingProvider = false
-        client.server_capabilities.documentRangeFormattingProvider = false
+    -- PHP: PHPantom (https://github.com/PHPantom-dev/phpantom_lsp).
+    -- Per-project settings, such as PHPStan, go in .phpantom.toml
+    -- (`phpantom_lsp init` writes a starter file).
+
+    -- Rust: rust-analyzer comes from rustup/cargo, not Mason.
+
+    -- nvim-lspconfig falls back to any .git root, which starts Tailwind in
+    -- every PHP repository. Only start it where Tailwind is set up.
+    vim.lsp.config('tailwindcss', {
+      root_dir = function(bufnr, on_dir)
+        local fname = vim.api.nvim_buf_get_name(bufnr)
+        local markers = require('lspconfig.util').insert_package_json({
+          'tailwind.config.js',
+          'tailwind.config.cjs',
+          'tailwind.config.mjs',
+          'tailwind.config.ts',
+        }, 'tailwindcss', fname)
+        local found = vim.fs.find(markers, { path = fname, upward = true })[1]
+        if found then
+          on_dir(vim.fs.dirname(found))
+        end
       end,
-      init_options = {
-        ["language_server_phpstan.enabled"] = true,
-        ["language_server_psalm.enabled"] = false,
-      },
-      -- handlers = {
-      --   ['textDocument/publishDiagnostics'] = function() end
-      -- }
-    })
-    require('lspconfig').ts_ls.setup({
-      on_attach = on_attach,
-      filetypes = { 'typescript', 'typescriptreact', 'typescript.tsx', 'javascript', 'javascriptreact' }
     })
 
-    -- Tailwind CSS
-    require('lspconfig').tailwindcss.setup({ capabilities = capabilities })
-
-    -- JSON
-    require('lspconfig').jsonls.setup({
-      capabilities = capabilities,
+    vim.lsp.config('jsonls', {
       settings = {
         json = {
           schemas = require('schemastore').json.schemas(),
+          validate = { enable = true },
         },
       },
     })
 
-    -- null-ls
---    local null_ls = require('null-ls')
---    local augroup = vim.api.nvim_create_augroup("LspFormatting", {})
---    null_ls.setup({
---      temp_dir = '/tmp',
---      sources = {
---        null_ls.builtins.diagnostics.eslint_d.with({
---          condition = function(utils)
---            return utils.root_has_file({ '.eslintrc.js' })
---          end,
---        }),
---        -- null_ls.builtins.diagnostics.phpstan, -- TODO: Only if config file
---        null_ls.builtins.diagnostics.trail_space.with({ disabled_filetypes = { 'NvimTree' } }),
---        null_ls.builtins.formatting.eslint_d.with({
---          condition = function(utils)
---            return utils.root_has_file({ '.eslintrc.js', '.eslintrc.json' })
---          end,
---        }),
---        null_ls.builtins.formatting.pint.with({
---          condition = function(utils)
---            return utils.root_has_file({ 'vendor/bin/pint' })
---          end,
---        }),
---        null_ls.builtins.formatting.prettier.with({
---          condition = function(utils)
---            return utils.root_has_file({ '.prettierrc', '.prettierrc.json', '.prettierrc.yml', '.prettierrc.js', 'prettier.config.js' })
---          end,
---        }),
---        null_ls.builtins.formatting.rustfmt.with({
---          condition = function(utils)
---            return utils.root_has_file({'Cargo.toml'})
---          end,
---        }),
---        null_ls.builtins.formatting.phpcsfixer.with({
---          condition = function(utils)
---              return not utils.root_has_file({ 'vendor/bin/pint' })
---          end,
---        }),
---      },
---      on_attach = function(client, bufnr)
---        if client.supports_method("textDocument/formatting") then
---          vim.api.nvim_clear_autocmds({ group = augroup, buffer = bufnr })
---          vim.api.nvim_create_autocmd("BufWritePre", {
---            group = augroup,
---            buffer = bufnr,
---            callback = function()
---              vim.lsp.buf.format({ bufnr = bufnr, timeout_ms = 5000 })
---            end,
---          })
---        end
---      end,
---    })
---
---    require('mason-null-ls').setup({ automatic_installation = true })
+    vim.lsp.enable({ 'phpantom_lsp', 'rust_analyzer', 'ts_ls', 'tailwindcss', 'jsonls' })
+
+    -- Neovim 0.11+ maps grn, gra, grr, gri, grt and grx by default. They make
+    -- the gr mapping below wait for 'timeoutlen', so remove them.
+    for _, lhs in ipairs({ 'grn', 'gra', 'grr', 'gri', 'grt', 'grx' }) do
+      pcall(vim.keymap.del, { 'n', 'x' }, lhs)
+    end
 
     -- Keymaps
-    vim.keymap.set('n', '<Leader>d', '<cmd>lua vim.diagnostic.open_float()<CR>')
-    vim.keymap.set('n', '[d', '<cmd>lua vim.diagnostic.goto_prev()<CR>')
-    vim.keymap.set('n', ']d', '<cmd>lua vim.diagnostic.goto_next()<CR>')
+    vim.keymap.set('n', '<Leader>d', vim.diagnostic.open_float)
+    vim.keymap.set('n', '[d', function() vim.diagnostic.jump({ count = -1, float = true }) end)
+    vim.keymap.set('n', ']d', function() vim.diagnostic.jump({ count = 1, float = true }) end)
     vim.keymap.set('n', 'gd', ':Telescope lsp_definitions<CR>')
-    vim.keymap.set('n', 'ga', '<cmd>lua vim.lsp.buf.code_action()<CR>')
+    vim.keymap.set({ 'n', 'x' }, 'ga', vim.lsp.buf.code_action)
     vim.keymap.set('n', 'gi', ':Telescope lsp_implementations<CR>')
     vim.keymap.set('n', 'gr', ':Telescope lsp_references<CR>')
-    vim.keymap.set('n', '<Leader>lr', ':LspRestart<CR>', { silent = true })
-    vim.keymap.set('n', 'K', '<cmd>lua vim.lsp.buf.hover()<CR>')
-    vim.keymap.set('n', '<Leader>rn', '<cmd>lua vim.lsp.buf.rename()<CR>')
+    vim.keymap.set('n', '<Leader>lr', ':lsp restart<CR>', { silent = true })
+    vim.keymap.set('n', 'K', vim.lsp.buf.hover)
+    vim.keymap.set('n', '<Leader>rn', vim.lsp.buf.rename)
 
     -- Commands
     vim.api.nvim_create_user_command('Format', function() vim.lsp.buf.format({ timeout_ms = 5000 }) end, {})
@@ -148,13 +88,16 @@ return {
       virtual_text = false,
       float = {
         source = true,
-      }
+      },
+      signs = {
+        text = {
+          -- Nerd Font icons.
+          [vim.diagnostic.severity.ERROR] = '\u{f057}',
+          [vim.diagnostic.severity.WARN] = '\u{f071}',
+          [vim.diagnostic.severity.INFO] = '\u{f05a}',
+          [vim.diagnostic.severity.HINT] = '\u{f059}',
+        },
+      },
     })
-
-    -- Sign configuration
-    vim.fn.sign_define('DiagnosticSignError', { text = '', texthl = 'DiagnosticSignError' })
-    vim.fn.sign_define('DiagnosticSignWarn', { text = '', texthl = 'DiagnosticSignWarn' })
-    vim.fn.sign_define('DiagnosticSignInfo', { text = '', texthl = 'DiagnosticSignInfo' })
-    vim.fn.sign_define('DiagnosticSignHint', { text = '', texthl = 'DiagnosticSignHint' })
   end,
 }
