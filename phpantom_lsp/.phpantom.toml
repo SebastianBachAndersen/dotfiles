@@ -1,0 +1,12 @@
+#:schema https://github.com/PHPantom-dev/phpantom_lsp/raw/main/config-schema.json
+
+# Global PHPantom config, linked to ~/.config/phpantom_lsp by ./install.
+# A project's own .phpantom.toml is merged over this.
+
+# SPY loads its global (namespace-less) classes in class/ and applications/
+# through includes/ClassMap.php, so they don't follow the PSR-4 mapping in
+# composer.json. Don't warn about the missing namespace; a file that has a
+# namespace that doesn't match is still reported.
+[[diagnostics.ignore]]
+identifier = "namespace_mismatch"
+message = "^File has no namespace"
