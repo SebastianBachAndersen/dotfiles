@@ -28,3 +28,10 @@ sudo dnf install git-delta
 ## Always how php syntax
 For delta to show php syntax highlighting, it needs to see the php opening tag to know it's php
 Use this link: https://github.com/dandavison/delta/issues/162#issuecomment-625952288 to always show php highlighting if it's a php file
+
+# Format on save (PhpStorm)
+In projects with a `.idea` folder, saving does what PhpStorm's on-save settings say (`lua/user/phpstorm.lua`):
+- "Reformat code" in Actions on Save: runs PhpStorm's `format.sh` with the project's code style, after the save, in the background (~3 s).
+- File Watchers (`.idea/watcherTasks.xml`, e.g. SPY's CodeHelper): run with the local PHP from the project's interpreter setting, never Docker.
+Git worktrees without `workspace.xml` use the main checkout's `.idea`. Needs PhpStorm installed through Toolbox.
+The formatter uses its own config folder in `~/.cache/nvim/phpstorm-format`, so it does not share (and lock) the config folder of a running PhpStorm.

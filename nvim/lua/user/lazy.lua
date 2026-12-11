@@ -103,6 +103,9 @@ require("lazy").setup({
   -- Completion
   { import = 'user.plugins.cmp' },
 
+  -- Format on save, the way PhpStorm does in SPY projects.
+  { import = 'user.plugins.conform' },
+
   -- PHP Refactoring Tools
   { import = 'user.plugins.phpactor' },
 
