@@ -1,8 +1,8 @@
 
 # Font fix
-Download, unzip and copy to ~.local/share/fonts/FONTNAME/*
-fixed fonts: https://github.com/ryanoasis/nerd-fonts#option-2-release-archive-download
-Set new fonts in gnome terminal
+The terminal font is JetBrainsMono Nerd Font, size 11. `install-packages` installs it and sets it in Ptyxis.
+By hand: download JetBrainsMono.tar.xz from https://github.com/ryanoasis/nerd-fonts/releases,
+unpack it to ~/.local/share/fonts/JetBrainsMono/, run `fc-cache -f` and pick the font in the terminal.
 
 # Phpactor
 install missing dependencies

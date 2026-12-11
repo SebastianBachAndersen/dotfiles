@@ -15,3 +15,14 @@ sudo dnf install -y \
 	cpp
 	
 
+
+# JetBrainsMono Nerd Font for the terminal (icons in Neovim, lazygit and the prompt).
+NERD_FONTS_VERSION=v3.5.1
+if ! fc-list | grep -q 'JetBrainsMono Nerd Font'; then
+	mkdir -p "$HOME/.local/share/fonts/JetBrainsMono"
+	curl -fsSL "https://github.com/ryanoasis/nerd-fonts/releases/download/$NERD_FONTS_VERSION/JetBrainsMono.tar.xz" \
+		| tar -xJ -C "$HOME/.local/share/fonts/JetBrainsMono" --wildcards '*.ttf'
+	fc-cache -f "$HOME/.local/share/fonts"
+fi
+gsettings set org.gnome.Ptyxis font-name 'JetBrainsMono Nerd Font 11'
+gsettings set org.gnome.Ptyxis use-system-font false
