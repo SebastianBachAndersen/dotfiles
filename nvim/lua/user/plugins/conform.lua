@@ -11,9 +11,13 @@ return {
 
     require('conform').setup({
       formatters_by_ft = {
+        -- spy_sql lays out the SQL in package-sql Prepare()/Query() strings
+        -- afterwards, as the SPY PhpStorm plugin does (spy.nvim).
+        php = { 'phpstorm', 'spy_sql' },
         ['*'] = { 'phpstorm' },
       },
       formatters = {
+        spy_sql = require('spy.format').conform,
         phpstorm = {
           command = function()
             return phpstorm.format_command() or 'phpstorm-format-not-found'

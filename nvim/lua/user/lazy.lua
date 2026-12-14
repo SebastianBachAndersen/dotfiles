@@ -106,6 +106,9 @@ require("lazy").setup({
   -- Format on save, the way PhpStorm does in SPY projects.
   { import = 'user.plugins.conform' },
 
+  -- SPY's PhpStorm plugin features.
+  { import = 'user.plugins.spy' },
+
   -- PHP Refactoring Tools
   { import = 'user.plugins.phpactor' },
 
@@ -133,6 +136,11 @@ require("lazy").setup({
   },
   change_detection = {
     notify = false,
+  },
+  -- Plugins marked dev = true use a checkout in ~/repos when there is one.
+  dev = {
+    path = '~/repos',
+    fallback = true,
   },
   -- No plugin here needs luarocks.
   rocks = {

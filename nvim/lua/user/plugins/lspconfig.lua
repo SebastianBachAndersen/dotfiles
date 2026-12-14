@@ -78,7 +78,9 @@ return {
     vim.keymap.set('n', 'gr', ':Telescope lsp_references<CR>')
     vim.keymap.set('n', '<Leader>lr', ':lsp restart<CR>', { silent = true })
     vim.keymap.set('n', 'K', vim.lsp.buf.hover)
-    vim.keymap.set('n', '<Leader>rn', vim.lsp.buf.rename)
+    -- spy.nvim renames SQL placeholders and binding keys with its own server
+    -- alone, and everything else with the other servers.
+    vim.keymap.set('n', '<Leader>rn', function() require('spy').rename() end)
 
     -- Commands
     vim.api.nvim_create_user_command('Format', function() vim.lsp.buf.format({ timeout_ms = 5000 }) end, {})
